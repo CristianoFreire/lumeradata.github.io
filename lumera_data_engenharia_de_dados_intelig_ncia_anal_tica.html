@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumera Data | Engenharia de Dados, Inteligência Analítica & Design Informacional</title>
+  <meta name="description" content="Transformamos complexidade em clareza, e clareza em decisão. Engenharia de Dados, Inteligência Analítica & IA Privada e Design Informacional sob medida." />
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Script Antecipado de Tema (evita flash branco ao carregar) -->
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('lumera-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+
+  <style>
+    /* =====================================================================
+       VARIÁVEIS DE TEMA (DARK OBSIDIAN vs LIGHT EDITORIAL CLEAN)
+       Controladas diretamente por html[data-theme="dark"] e html[data-theme="light"]
+       ===================================================================== */
+    :root,
+    html[data-theme="dark"] {
+      --bg-page: #090B0E;
+      --bg-header: rgba(9, 11, 14, 0.85);
+      --bg-surface: #0F131A;
+      --bg-surface-elevated: #141923;
+      --bg-subtle: rgba(255, 255, 255, 0.035);
+      --bg-subtle-hover: rgba(255, 255, 255, 0.07);
+      --bg-input: #0B0E14;
+
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      --accent-amber: #F59E0B;
+      --accent-amber-soft: rgba(245, 158, 11, 0.12);
+      --accent-amber-border: rgba(245, 158, 11, 0.35);
+
+      --accent-cyan: #22D3EE;
+      --accent-cyan-soft: rgba(34, 211, 238, 0.12);
+      --accent-cyan-border: rgba(34, 211, 238, 0.35);
+
+      --accent-indigo: #818CF8;
+      --accent-indigo-soft: rgba(129, 140, 248, 0.12);
+
+      --btn-primary-bg: #F8FAFC;
+      --btn-primary-text: #090B0E;
+      --btn-primary-hover: #E2E8F0;
+
+      --btn-cta-bg: #F59E0B;
+      --btn-cta-text: #090B0E;
+      --btn-cta-hover: #FBBF24;
+
+      --grid-dot: rgba(255, 255, 255, 0.06);
+      --glow-opacity: 0.22;
+      --card-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.7);
+      --logo-box-bg: #111622;
+      --logo-core-fill: #090B0E;
+    }
+
+    html[data-theme="light"] {
+      --bg-page: #F8FAFC;
+      --bg-header: rgba(248, 250, 252, 0.88);
+      --bg-surface: #FFFFFF;
+      --bg-surface-elevated: #F1F5F9;
+      --bg-subtle: rgba(15, 23, 42, 0.035);
+      --bg-subtle-hover: rgba(15, 23, 42, 0.065);
+      --bg-input: #F8FAFC;
+
+      --border-hairline: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.20);
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      --accent-amber: #D97706;
+      --accent-amber-soft: rgba(217, 119, 6, 0.10);
+      --accent-amber-border: rgba(217, 119, 6, 0.35);
+
+      --accent-cyan: #0284C7;
+      --accent-cyan-soft: rgba(2, 132, 199, 0.10);
+      --accent-cyan-border: rgba(2, 132, 199, 0.35);
+
+      --accent-indigo: #4F46E5;
+      --accent-indigo-soft: rgba(79, 70, 229, 0.10);
+
+      --btn-primary-bg: #0F172A;
+      --btn-primary-text: #FFFFFF;
+      --btn-primary-hover: #1E293B;
+
+      --btn-cta-bg: #0F172A;
+      --btn-cta-text: #FFFFFF;
+      --btn-cta-hover: #1E293B;
+
+      --grid-dot: rgba(15, 23, 42, 0.07);
+      --glow-opacity: 0.14;
+      --card-shadow: 0 18px 40px -20px rgba(15, 23, 42, 0.12);
+      --logo-box-bg: #0F172A;
+      --logo-core-fill: #0F172A;
+    }
+
+    /* =====================================================================
+       CLASSES SEMÂNTICAS BASEADAS NAS VARIÁVEIS DE TEMA
+       ===================================================================== */
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    .theme-header {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-hairline);
+      transition: background-color 0.28s ease, border-color 0.28s ease;
+    }
+
+    .theme-surface {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.28s ease, border-color 0.28s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .theme-surface-elevated {
+      background-color: var(--bg-surface-elevated);
+      border: 1px solid var(--border-hairline);
+      transition: background-color 0.28s ease, border-color 0.28s ease;
+    }
+
+    .theme-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-subtle:hover {
+      background-color: var(--bg-subtle-hover);
+      border-color: var(--border-strong);
+    }
+
+    .theme-border-t {
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .theme-border-b {
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .theme-text-primary {
+      color: var(--text-primary);
+    }
+
+    .theme-text-secondary {
+      color: var(--text-secondary);
+    }
+
+    .theme-text-muted {
+      color: var(--text-muted);
+    }
+
+    .theme-accent-amber {
+      color: var(--accent-amber);
+    }
+
+    .theme-accent-cyan {
+      color: var(--accent-cyan);
+    }
+
+    .theme-accent-indigo {
+      color: var(--accent-indigo);
+    }
+
+    .theme-badge-amber {
+      background-color: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      border: 1px solid var(--accent-amber-border);
+    }
+
+    .theme-badge-cyan {
+      background-color: var(--accent-cyan-soft);
+      color: var(--accent-cyan);
+      border: 1px solid var(--accent-cyan-border);
+    }
+
+    .theme-btn-primary {
+      background-color: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+    .theme-btn-primary:hover {
+      background-color: var(--btn-primary-hover);
+    }
+
+    .theme-btn-cta {
+      background-color: var(--btn-cta-bg);
+      color: var(--btn-cta-text);
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+    .theme-btn-cta:hover {
+      background-color: var(--btn-cta-hover);
+    }
+
+    .theme-input {
+      background-color: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      transition: border-color 0.2s ease, background-color 0.28s ease, color 0.28s ease;
+    }
+    .theme-input::placeholder {
+      color: var(--text-muted);
+    }
+    .theme-input:focus {
+      outline: none;
+      border-color: var(--accent-amber);
+    }
+
+    .architectural-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    /* Grade arquitetônica de fundo */
+    .bg-architectural-grid {
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .ambient-glow {
+      opacity: var(--glow-opacity);
+      transition: opacity 0.3s ease;
+    }
+
+    /* Nós ativos do Clarity Pipeline */
+    .pipeline-node {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pipeline-node:hover {
+      border-color: var(--border-strong);
+    }
+    .pipeline-node.active-amber {
+      border-color: var(--accent-amber-border);
+      background-color: var(--accent-amber-soft);
+    }
+    .pipeline-node.active-cyan {
+      border-color: var(--accent-cyan-border);
+      background-color: var(--accent-cyan-soft);
+    }
+    .pipeline-node.active-indigo {
+      border-color: rgba(129, 140, 248, 0.45);
+      background-color: var(--accent-indigo-soft);
+    }
+
+    /* Abas da Metodologia */
+    .method-tab {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+    .method-tab:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .method-tab.active {
+      background-color: var(--accent-amber-soft);
+      border-color: var(--accent-amber-border);
+      color: var(--text-primary);
+    }
+
+    /* Animação do fluxo SVG */
+    @keyframes pulseFlow {
+      0%, 100% { stroke-dashoffset: 24; opacity: 0.4; }
+      50% { stroke-dashoffset: 0; opacity: 1; }
+    }
+    .animate-flow {
+      stroke-dasharray: 6 6;
+      animation: pulseFlow 3s linear infinite;
+    }
+
+    /* Reveal suave no scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+
+<body class="selection:bg-amber-500/20 selection:text-amber-500">
+
+  <!-- Background Arquitetônico Sutil -->
+  <div class="fixed inset-0 pointer-events-none z-0 bg-architectural-grid"></div>
+  <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[900px] h-[420px] pointer-events-none z-0 rounded-full blur-[130px] ambient-glow bg-gradient-to-r from-amber-500/35 via-sky-400/25 to-indigo-500/35"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. NAVBAR MINIMALISTA FIXA                                            -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 backdrop-blur-xl theme-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+      
+      <!-- Identidade Visual Lumera Data (Nova Logomarca Arquitetônica) -->
+      <a href="#" class="flex items-center gap-3.5 group focus:outline-none">
+        <div class="relative w-10 h-10 rounded-xl border border-white/10 flex items-center justify-center shadow-sm group-hover:border-amber-500/50 transition-all duration-300 overflow-hidden" style="background-color: var(--logo-box-bg);">
+          <div class="absolute inset-0 bg-gradient-to-br from-amber-500/15 via-transparent to-cyan-400/15 opacity-85 group-hover:opacity-100 transition-opacity"></div>
+          <svg class="w-6 h-6 relative z-10" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="lumeraBrandGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F59E0B" />
+                <stop offset="55%" stop-color="#FBBF24" />
+                <stop offset="100%" stop-color="#22D3EE" />
+              </linearGradient>
+              <linearGradient id="lumeraFacetGrad" x1="28" y1="6" x2="6" y2="26" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.3" />
+              </linearGradient>
+            </defs>
+            <!-- Hexágono Facetado -->
+            <path d="M16 3.5L26.8 9.75V22.25L16 28.5L5.2 22.25V9.75L16 3.5Z" stroke="url(#lumeraBrandGrad)" stroke-width="1.5" stroke-linejoin="round" stroke-opacity="0.5" />
+            <!-- Feixes Convergentes de Dados -->
+            <path d="M9.5 10.5L16 16L22.5 10.5" stroke="url(#lumeraBrandGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M16 5.5V16" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" />
+            <path d="M16 16L24.5 21" stroke="url(#lumeraFacetGrad)" stroke-width="2" stroke-linecap="round" />
+            <path d="M16 16L7.5 21" stroke="url(#lumeraBrandGrad)" stroke-width="2" stroke-linecap="round" />
+            <!-- Núcleo de Clareza -->
+            <circle cx="16" cy="16" r="2.6" fill="#090B0E" stroke="url(#lumeraBrandGrad)" stroke-width="1.8" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold tracking-[0.18em] text-sm sm:text-base theme-text-primary leading-none">
+              LUMERA
+            </span>
+            <span class="font-mono font-medium tracking-[0.22em] text-[10px] sm:text-[11px] px-1.5 py-0.5 rounded theme-badge-cyan leading-none">
+              DATA
+            </span>
+          </div>
+          <span class="font-mono text-[9px] tracking-[0.2em] theme-text-muted uppercase mt-1.5 hidden sm:block">
+            Clarity Architecture
+          </span>
+        </div>
+      </a>
+
+      <!-- Navegação Desktop -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium theme-text-secondary">
+        <a href="#pilares" class="hover:opacity-80 transition-opacity">Pilares</a>
+        <a href="#metodologia" class="hover:opacity-80 transition-opacity">Abordagem</a>
+        <a href="#diagnostico" class="hover:opacity-80 transition-opacity">Simulador</a>
+        <a href="#manifesto" class="hover:opacity-80 transition-opacity">Sobre</a>
+      </nav>
+
+      <!-- Ações: Theme Toggle + CTA + Mobile Menu -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Botão Alternar Tema (Claro / Escuro) -->
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Alternar para tema claro"
+          title="Alternar tema claro / escuro"
+          class="inline-flex items-center gap-2 px-3 py-2 rounded-xl theme-subtle theme-text-primary text-xs font-mono cursor-pointer"
+        >
+          <!-- Ícone Sol (mostrado no modo escuro para mudar para claro) -->
+          <svg id="icon-sun" class="w-4 h-4 theme-accent-amber" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Ícone Lua (mostrado no modo claro para mudar para escuro) -->
+          <svg id="icon-moon" class="w-4 h-4 theme-accent-cyan hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+          <span id="theme-label" class="hidden sm:inline">Claro</span>
+        </button>
+
+        <!-- CTA Principal Navbar -->
+        <a
+          href="#contato"
+          class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium theme-btn-primary shadow-sm"
+        >
+          <span>Diagnóstico Técnico</span>
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+          </svg>
+        </a>
+
+        <!-- Botão Menu Mobile -->
+        <button
+          id="mobileMenuBtn"
+          type="button"
+          aria-label="Abrir menu de navegação"
+          class="md:hidden p-2.5 rounded-xl theme-subtle theme-text-primary"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Drawer Mobile -->
+    <div id="mobileMenu" class="hidden md:hidden theme-border-t theme-surface px-4 pt-3 pb-5 space-y-2">
+      <a href="#pilares" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium theme-text-primary hover:opacity-80">Pilares de Atuação</a>
+      <a href="#metodologia" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium theme-text-primary hover:opacity-80">Abordagem em 4 Etapas</a>
+      <a href="#diagnostico" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium theme-text-primary hover:opacity-80">Simulador de Arquitetura</a>
+      <a href="#manifesto" class="mobile-nav-link block px-3 py-2.5 rounded-lg text-sm font-medium theme-text-primary hover:opacity-80">Sobre a Lumera</a>
+      <div class="pt-2">
+        <a href="#contato" class="mobile-nav-link block w-full text-center px-4 py-3 rounded-xl text-sm font-medium theme-btn-primary">
+          Iniciar Diagnóstico Técnico
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+
+    <!-- ===================================================================== -->
+    <!-- 2. HERO SECTION + CLARITY PIPELINE INTERATIVO                         -->
+    <!-- ===================================================================== -->
+    <section class="pt-14 pb-20 sm:pt-20 sm:pb-28 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          
+          <!-- Coluna Editorial Esquerda -->
+          <div class="lg:col-span-7 space-y-7">
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full theme-subtle">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+              <span class="font-mono text-[11px] uppercase tracking-widest theme-text-secondary">
+                Engenharia de Dados &bull; IA Privada &bull; BI Executivo
+              </span>
+            </div>
+
+            <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-[3.4rem] tracking-tight theme-text-primary leading-[1.12]">
+              Transformamos complexidade em <span class="theme-accent-amber">clareza</span>, e clareza em <span class="theme-accent-cyan">decisão</span>.
+            </h1>
+
+            <p class="text-base sm:text-lg theme-text-secondary max-w-2xl leading-relaxed font-normal">
+              Projetamos fundações de dados resilientes, agentes de inteligência analítica privada e sistemas visuais de decisão para empresas que não podem operar no escuro.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-2">
+              <a
+                href="#contato"
+                class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl text-sm font-medium theme-btn-cta shadow-md"
+              >
+                <span>Iniciar Diagnóstico Técnico</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </a>
+              <a
+                href="#diagnostico"
+                class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm font-medium theme-subtle theme-text-primary"
+              >
+                <span>Mapear Gargalos Atuais</span>
+              </a>
+            </div>
+
+            <!-- Indicadores de Arquitetura -->
+            <div class="grid grid-cols-3 gap-4 pt-6 theme-border-t">
+              <div>
+                <p class="font-mono text-xs uppercase theme-text-muted">Arquitetura</p>
+                <p class="font-display font-semibold text-sm sm:text-base theme-text-primary mt-1">100% Auditável</p>
+              </div>
+              <div>
+                <p class="font-mono text-xs uppercase theme-text-muted">Privacidade IA</p>
+                <p class="font-display font-semibold text-sm sm:text-base theme-text-primary mt-1">Zero Data Leak</p>
+              </div>
+              <div>
+                <p class="font-mono text-xs uppercase theme-text-muted">Entrega</p>
+                <p class="font-display font-semibold text-sm sm:text-base theme-text-primary mt-1">Sob Medida</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coluna Direita: Clarity Pipeline Interativo -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl theme-surface p-5 sm:p-6 space-y-5">
+              <div class="flex items-center justify-between pb-3 theme-border-b">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-cyan-400/80"></span>
+                  <span class="font-mono text-xs uppercase tracking-wider theme-text-secondary ml-1">
+                    Clarity Pipeline // Interativo
+                  </span>
+                </div>
+                <span class="font-mono text-[10px] theme-text-muted">Clique nas camadas</span>
+              </div>
+
+              <!-- Fluxo de 4 Camadas -->
+              <div class="space-y-2.5">
+                <!-- Camada 0: Raw -->
+                <button
+                  type="button"
+                  data-node="raw"
+                  class="pipeline-node active-amber w-full text-left p-3.5 rounded-xl flex items-center justify-between cursor-pointer"
+                >
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-xs px-2 py-1 rounded theme-badge-amber">00</span>
+                    <div>
+                      <p class="text-xs sm:text-sm font-medium theme-text-primary">Fontes Fragmentadas (Raw)</p>
+                      <p class="text-[11px] theme-text-muted">ERPs, CRMs, APIs, Planilhas &amp; Logs</p>
+                    </div>
+                  </div>
+                  <span class="font-mono text-[10px] theme-text-muted">INPUT</span>
+                </button>
+
+                <!-- Conector SVG -->
+                <div class="flex justify-center">
+                  <svg class="w-4 h-5" viewBox="0 0 16 20" fill="none">
+                    <line x1="8" y1="0" x2="8" y2="20" stroke="#F59E0B" stroke-width="1.5" class="animate-flow" />
+                  </svg>
+                </div>
+
+                <!-- Camada 1: Engenharia de Dados -->
+                <button
+                  type="button"
+                  data-node="engineering"
+                  class="pipeline-node w-full text-left p-3.5 rounded-xl flex items-center justify-between cursor-pointer"
+                >
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-xs px-2 py-1 rounded theme-badge-amber">01</span>
+                    <div>
+                      <p class="text-xs sm:text-sm font-medium theme-text-primary">Engenharia &amp; Fundação</p>
+                      <p class="text-[11px] theme-text-muted">Pipelines ELT, Lakehouse &amp; Data Quality</p>
+                    </div>
+                  </div>
+                  <span class="font-mono text-[10px] theme-accent-amber">CORE</span>
+                </button>
+
+                <!-- Conector SVG -->
+                <div class="flex justify-center">
+                  <svg class="w-4 h-5" viewBox="0 0 16 20" fill="none">
+                    <line x1="8" y1="0" x2="8" y2="20" stroke="#22D3EE" stroke-width="1.5" class="animate-flow" />
+                  </svg>
+                </div>
+
+                <!-- Camada 2: Inteligência Analítica & IA Privada -->
+                <button
+                  type="button"
+                  data-node="intelligence"
+                  class="pipeline-node w-full text-left p-3.5 rounded-xl flex items-center justify-between cursor-pointer"
+                >
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-xs px-2 py-1 rounded theme-badge-cyan">02</span>
+                    <div>
+                      <p class="text-xs sm:text-sm font-medium theme-text-primary">Inteligência &amp; IA Privada</p>
+                      <p class="text-[11px] theme-text-muted">Modelagem Semântica, RAG &amp; Agentes</p>
+                    </div>
+                  </div>
+                  <span class="font-mono text-[10px] theme-accent-cyan">SYNTHESIS</span>
+                </button>
+
+                <!-- Conector SVG -->
+                <div class="flex justify-center">
+                  <svg class="w-4 h-5" viewBox="0 0 16 20" fill="none">
+                    <line x1="8" y1="0" x2="8" y2="20" stroke="#818CF8" stroke-width="1.5" class="animate-flow" />
+                  </svg>
+                </div>
+
+                <!-- Camada 3: Design Informacional -->
+                <button
+                  type="button"
+                  data-node="design"
+                  class="pipeline-node w-full text-left p-3.5 rounded-xl flex items-center justify-between cursor-pointer"
+                >
+                  <div class="flex items-center gap-3">
+                    <span class="font-mono text-xs px-2 py-1 rounded theme-badge-cyan">03</span>
+                    <div>
+                      <p class="text-xs sm:text-sm font-medium theme-text-primary">Design Informacional</p>
+                      <p class="text-[11px] theme-text-muted">Cockpits Executivos &amp; Clareza Decisória</p>
+                    </div>
+                  </div>
+                  <span class="font-mono text-[10px] theme-accent-indigo">DECISION</span>
+                </button>
+              </div>
+
+              <!-- Painel de Detalhe Dinâmico da Camada Selecionada -->
+              <div id="pipelineDetailBox" class="p-4 rounded-xl theme-surface-elevated space-y-2">
+                <div class="flex items-center justify-between">
+                  <span id="pipelineDetailTag" class="font-mono text-[10px] uppercase tracking-widest theme-accent-amber">
+                    CAMADA 00 // DIAGNÓSTICO DE ENTRADA
+                  </span>
+                  <span id="pipelineDetailMetric" class="font-mono text-[10px] theme-text-muted">
+                    Latência &amp; Silos
+                  </span>
+                </div>
+                <p id="pipelineDetailDesc" class="text-xs theme-text-secondary leading-relaxed">
+                  Unificamos extratos dispersos entre ERPs, bancos transacionais, CRMs e planilhas operacionais sem interromper a rotina das equipes.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. PILARES DE ATUAÇÃO (3 SOLUÇÕES CENTRAIS)                           -->
+    <!-- ===================================================================== -->
+    <section id="pilares" class="py-20 sm:py-28 theme-border-t px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="max-w-3xl space-y-4 mb-14 reveal">
+          <span class="font-mono text-xs uppercase tracking-widest theme-accent-amber">
+            01 // Pilares de Atuação
+          </span>
+          <h2 class="font-display font-semibold text-3xl sm:text-4xl tracking-tight theme-text-primary">
+            Três camadas integradas para transformar dados brutos em vantagem operacional.
+          </h2>
+          <p class="theme-text-secondary text-base leading-relaxed">
+            Não entregamos ferramentas isoladas. Estruturamos o ciclo completo desde a ingestão confiável até a leitura executiva de alta precisão.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          <!-- Pilar 1 -->
+          <article class="architectural-card rounded-2xl theme-surface p-7 flex flex-col justify-between reveal">
+            <div class="space-y-5">
+              <div class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded-xl theme-badge-amber flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                  </svg>
+                </div>
+                <span class="font-mono text-xs theme-text-muted">PILAR 01</span>
+              </div>
+
+              <div>
+                <h3 class="font-display font-semibold text-xl theme-text-primary">
+                  Engenharia de Dados &amp; Arquitetura
+                </h3>
+                <p class="text-sm theme-text-secondary mt-2.5 leading-relaxed">
+                  Construção de pipelines automatizados, Data Warehouses modernos e camadas semânticas que eliminam retrabalho manual em planilhas.
+                </p>
+              </div>
+
+              <ul class="space-y-2.5 pt-2 text-xs theme-text-secondary">
+                <li class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  <span>Ingestão automatizada de ERPs, CRMs e APIs</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  <span>Modelagem dimensional e validação de qualidade</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                  <span>Governança, linhagem e custos otimizados em nuvem</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="pt-6 mt-6 theme-border-t flex items-center justify-between font-mono text-[11px] theme-text-muted">
+              <span>SQL &bull; Python &bull; Cloud DW</span>
+              <span class="theme-accent-amber">Fundação</span>
+            </div>
+          </article>
+
+          <!-- Pilar 2 -->
+          <article class="architectural-card rounded-2xl theme-surface p-7 flex flex-col justify-between reveal">
+            <div class="space-y-5">
+              <div class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded-xl theme-badge-cyan flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-xs theme-text-muted">PILAR 02</span>
+              </div>
+
+              <div>
+                <h3 class="font-display font-semibold text-xl theme-text-primary">
+                  Inteligência Analítica &amp; IA Privada
+                </h3>
+                <p class="text-sm theme-text-secondary mt-2.5 leading-relaxed">
+                  Assistentes analíticos conectados exclusivamente à base proprietária da sua empresa, com rastreabilidade de fontes e privacidade total.
+                </p>
+              </div>
+
+              <ul class="space-y-2.5 pt-2 text-xs theme-text-secondary">
+                <li class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                  <span>Agentes RAG sobre documentos e bases internas</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                  <span>Consultas em linguagem natural com SQL auditável</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                  <span>Isolamento de dados sem treinamento público</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="pt-6 mt-6 theme-border-t flex items-center justify-between font-mono text-[11px] theme-text-muted">
+              <span>RAG &bull; LLMs &bull; Semantic Layer</span>
+              <span class="theme-accent-cyan">Síntese</span>
+            </div>
+          </article>
+
+          <!-- Pilar 3 -->
+          <article class="architectural-card rounded-2xl theme-surface p-7 flex flex-col justify-between reveal">
+            <div class="space-y-5">
+              <div class="flex items-center justify-between">
+                <div class="w-11 h-11 rounded-xl theme-badge-amber flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-xs theme-text-muted">PILAR 03</span>
+              </div>
+
+              <div>
+                <h3 class="font-display font-semibold text-xl theme-text-primary">
+                  Design Informacional &amp; BI Executivo
+                </h3>
+                <p class="text-sm theme-text-secondary mt-2.5 leading-relaxed">
+                  Painéis desenhados sob princípios de cognição visual: menos ruído gráfico, métricas acionáveis e foco imediato no que exige decisão.
+                </p>
+              </div>
+
+              <ul class="space-y-2.5 pt-2 text-xs theme-text-secondary">
+                <li class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+                  <span>Hierarquia visual orientada a KPIs estratégicos</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+                  <span>Narrativa de dados para diretorias e conselhos</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+                  <span>Experiência fluida em desktop e dispositivos móveis</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="pt-6 mt-6 theme-border-t flex items-center justify-between font-mono text-[11px] theme-text-muted">
+              <span>BI &bull; UX Data &bull; Storytelling</span>
+              <span class="theme-accent-indigo">Decisão</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. METODOLOGIA EM 4 ETAPAS (ABAS INTERATIVAS)                         -->
+    <!-- ===================================================================== -->
+    <section id="metodologia" class="py-20 sm:py-28 theme-border-t px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="max-w-3xl space-y-4 mb-12 reveal">
+          <span class="font-mono text-xs uppercase tracking-widest theme-accent-cyan">
+            02 // Abordagem Arquitetônica
+          </span>
+          <h2 class="font-display font-semibold text-3xl sm:text-4xl tracking-tight theme-text-primary">
+            Método estruturado da imersão à autonomia operacional.
+          </h2>
+          <p class="theme-text-secondary text-base leading-relaxed">
+            Explore cada etapa do nosso ciclo de entrega para entender os artefatos técnicos gerados em cada fase.
+          </p>
+        </div>
+
+        <!-- Seletor de Etapas -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8 reveal">
+          <button type="button" data-step="0" class="method-tab active p-4 rounded-xl text-left cursor-pointer">
+            <span class="font-mono text-[11px] theme-accent-amber block">ETAPA 01</span>
+            <span class="font-display font-semibold text-sm sm:text-base mt-1 block">Imersão &amp; Mapeamento</span>
+          </button>
+          <button type="button" data-step="1" class="method-tab p-4 rounded-xl text-left cursor-pointer">
+            <span class="font-mono text-[11px] theme-accent-cyan block">ETAPA 02</span>
+            <span class="font-display font-semibold text-sm sm:text-base mt-1 block">Arquitetura &amp; Engenharia</span>
+          </button>
+          <button type="button" data-step="2" class="method-tab p-4 rounded-xl text-left cursor-pointer">
+            <span class="font-mono text-[11px] theme-accent-indigo block">ETAPA 03</span>
+            <span class="font-display font-semibold text-sm sm:text-base mt-1 block">Inteligência &amp; Automação</span>
+          </button>
+          <button type="button" data-step="3" class="method-tab p-4 rounded-xl text-left cursor-pointer">
+            <span class="font-mono text-[11px] theme-accent-amber block">ETAPA 04</span>
+            <span class="font-display font-semibold text-sm sm:text-base mt-1 block">Governança &amp; Decisão</span>
+          </button>
+        </div>
+
+        <!-- Painel Dinâmico da Etapa -->
+        <div class="rounded-2xl theme-surface p-6 sm:p-10 reveal">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md theme-badge-amber font-mono text-xs">
+                <span id="stepBadge">FASE 01 // DIAGNÓSTICO &amp; TOPOLOGIA</span>
+              </div>
+              <h3 id="stepTitle" class="font-display font-semibold text-2xl sm:text-3xl theme-text-primary">
+                Imersão &amp; Mapeamento de Fontes Críticas
+              </h3>
+              <p id="stepDescription" class="theme-text-secondary text-sm sm:text-base leading-relaxed">
+                Auditamos seus sistemas atuais, regras de negócio, gargalos de extração e métricas prioritárias da liderança. O objetivo é eliminar suposições e desenhar um blueprint técnico enxuto antes de escrever a primeira linha de código.
+              </p>
+            </div>
+
+            <div class="lg:col-span-5">
+              <div class="rounded-xl theme-surface-elevated p-5 sm:p-6 space-y-4">
+                <p class="font-mono text-xs uppercase tracking-wider theme-text-muted">
+                  Entregáveis Técnicos da Etapa
+                </p>
+                <ul id="stepDeliverables" class="space-y-3 text-xs sm:text-sm theme-text-primary">
+                  <li class="flex items-start gap-2.5">
+                    <span class="font-mono theme-accent-amber">01.</span>
+                    <span>Mapa de Linhagem e Inventário de Fontes de Dados</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="font-mono theme-accent-amber">02.</span>
+                    <span>Dicionário Executivo de KPIs e Regras de Negócio</span>
+                  </li>
+                  <li class="flex items-start gap-2.5">
+                    <span class="font-mono theme-accent-amber">03.</span>
+                    <span>Blueprint de Arquitetura Alvo &amp; Cronograma de Marcos</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. SIMULADOR DE DIAGNÓSTICO DE ARQUITETURA                            -->
+    <!-- ===================================================================== -->
+    <section id="diagnostico" class="py-20 sm:py-28 theme-border-t px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="max-w-3xl space-y-4 mb-12 reveal">
+          <span class="font-mono text-xs uppercase tracking-widest theme-accent-amber">
+            03 // Simulador de Arquitetura
+          </span>
+          <h2 class="font-display font-semibold text-3xl sm:text-4xl tracking-tight theme-text-primary">
+            Identifique os gargalos da sua operação de dados.
+          </h2>
+          <p class="theme-text-secondary text-base leading-relaxed">
+            Selecione os cenários que ocorrem hoje na sua empresa. Geramos uma recomendação arquitetônica preliminar e preenchemos o diagnóstico técnico automaticamente.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start reveal">
+          <!-- Checklist de Gargalos -->
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <label class="diagnostic-option theme-surface p-4 rounded-xl cursor-pointer flex items-start gap-3.5 select-none">
+              <input type="checkbox" value="Consolidação manual de relatórios em planilhas" data-pillar="Engenharia de Dados & Arquitetura" class="mt-1 accent-amber-500 w-4 h-4 rounded" />
+              <div>
+                <p class="text-sm font-medium theme-text-primary">Relatórios Manuais em Planilhas</p>
+                <p class="text-xs theme-text-muted mt-1">Horas gastas exportando CSVs e cruzando dados toda semana.</p>
+              </div>
+            </label>
+
+            <label class="diagnostic-option theme-surface p-4 rounded-xl cursor-pointer flex items-start gap-3.5 select-none">
+              <input type="checkbox" value="Números divergentes entre áreas e sistemas" data-pillar="Engenharia de Dados & Arquitetura" class="mt-1 accent-amber-500 w-4 h-4 rounded" />
+              <div>
+                <p class="text-sm font-medium theme-text-primary">Números Divergentes Entre Áreas</p>
+                <p class="text-xs theme-text-muted mt-1">Comercial, Financeiro e Operações apresentam indicadores conflitantes.</p>
+              </div>
+            </label>
+
+            <label class="diagnostic-option theme-surface p-4 rounded-xl cursor-pointer flex items-start gap-3.5 select-none">
+              <input type="checkbox" value="Consultas lentas e dependência de TI para análises" data-pillar="Inteligência Analítica & IA Privada" class="mt-1 accent-amber-500 w-4 h-4 rounded" />
+              <div>
+                <p class="text-sm font-medium theme-text-primary">Fila de Solicitações para Extração</p>
+                <p class="text-xs theme-text-muted mt-1">Liderança depende de consultas pontuais para responder perguntas simples.</p>
+              </div>
+            </label>
+
+            <label class="diagnostic-option theme-surface p-4 rounded-xl cursor-pointer flex items-start gap-3.5 select-none">
+              <input type="checkbox" value="Necessidade de IA privada sobre documentos e bases internas" data-pillar="Inteligência Analítica & IA Privada" class="mt-1 accent-amber-500 w-4 h-4 rounded" />
+              <div>
+                <p class="text-sm font-medium theme-text-primary">IA Segura Sobre Dados Internos</p>
+                <p class="text-xs theme-text-muted mt-1">Desejo de usar IA generativa sem expor dados sensíveis a modelos públicos.</p>
+              </div>
+            </label>
+
+            <label class="diagnostic-option theme-surface p-4 rounded-xl cursor-pointer flex items-start gap-3.5 select-none">
+              <input type="checkbox" value="Dashboards poluídos com baixa adoção executiva" data-pillar="Design Informacional & BI Executivo" class="mt-1 accent-amber-500 w-4 h-4 rounded" />
+              <div>
+                <p class="text-sm font-medium theme-text-primary">Dashboards Poluídos e Pouco Usados</p>
+                <p class="text-xs theme-text-muted mt-1">Excesso de gráficos sem clareza sobre o que exige ação imediata.</p>
+              </div>
+            </label>
+
+            <label class="diagnostic-option theme-surface p-4 rounded-xl cursor-pointer flex items-start gap-3.5 select-none">
+              <input type="checkbox" value="Crescimento de volume de dados sem governança" data-pillar="Diagnóstico Completo (End-to-End)" class="mt-1 accent-amber-500 w-4 h-4 rounded" />
+              <div>
+                <p class="text-sm font-medium theme-text-primary">Crescimento Sem Governança</p>
+                <p class="text-xs theme-text-muted mt-1">Sistemas desconectados dificultando escala e previsibilidade.</p>
+              </div>
+            </label>
+          </div>
+
+          <!-- Resultado da Recomendação Arquitetônica -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl theme-surface p-6 sm:p-7 space-y-5">
+              <div class="flex items-center justify-between pb-3 theme-border-b">
+                <span class="font-mono text-xs uppercase tracking-wider theme-accent-cyan">
+                  Recomendação Preliminar
+                </span>
+                <span id="selectedCountBadge" class="font-mono text-xs px-2.5 py-0.5 rounded theme-badge-amber">
+                  0 selecionados
+                </span>
+              </div>
+
+              <div class="space-y-2">
+                <p class="font-mono text-[11px] uppercase theme-text-muted">Foco Arquitetônico Sugerido</p>
+                <h3 id="recommendedPillar" class="font-display font-semibold text-xl theme-text-primary">
+                  Selecione ao menos um gargalo ao lado
+                </h3>
+                <p id="recommendedSummary" class="text-xs sm:text-sm theme-text-secondary leading-relaxed pt-1">
+                  Marque os desafios presentes na sua rotina para visualizar a arquitetura recomendada e transferir o escopo diretamente para o formulário de diagnóstico técnico.
+                </p>
+              </div>
+
+              <button
+                id="applyDiagnosticBtn"
+                type="button"
+                class="w-full py-3 px-5 rounded-xl text-xs sm:text-sm font-medium theme-btn-primary flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>Levar Cenário para o Diagnóstico Técnico</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 6. MANIFESTO / POSICIONAMENTO SOBRE A LUMERA DATA                     -->
+    <!-- ===================================================================== -->
+    <section id="manifesto" class="py-20 sm:py-24 theme-border-t px-4 sm:px-6 lg:px-8">
+      <div class="max-w-5xl mx-auto reveal">
+        <div class="rounded-2xl theme-surface p-8 sm:p-12 space-y-6">
+          <span class="font-mono text-xs uppercase tracking-widest theme-accent-cyan">
+            04 // Princípios Lumera Data
+          </span>
+          <blockquote class="font-display font-semibold text-2xl sm:text-3xl theme-text-primary leading-snug">
+            “Dados acumulados sem arquitetura geram apenas custo e ruído. Clareza surge quando engenharia rigorosa encontra design intencional.”
+          </blockquote>
+          <p class="theme-text-secondary text-sm sm:text-base leading-relaxed">
+            A Lumera Data atua como parceira técnica de engenharia e inteligência analítica. Evitamos soluções genéricas ou caixas-pretas: cada pipeline, camada semântica e painel é documentado, auditável e construído para evoluir junto com a maturidade da sua organização.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 7. CONTATO & INICIAR DIAGNÓSTICO TÉCNICO (EXCLUSIVO FORMULÁRIO)       -->
+    <!-- ===================================================================== -->
+    <section id="contato" class="py-20 sm:py-28 theme-border-t px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start reveal">
+          
+          <!-- Resumo Objetivo do Diagnóstico Técnico (Sem e-mail, LinkedIn ou links externos) -->
+          <div class="lg:col-span-5 space-y-6">
+            <span class="font-mono text-xs uppercase tracking-widest theme-accent-amber">
+              05 // Iniciar Diagnóstico Técnico
+            </span>
+            <h2 class="font-display font-semibold text-3xl sm:text-4xl tracking-tight theme-text-primary leading-tight">
+              Vamos estruturar a próxima fase de maturidade dos seus dados.
+            </h2>
+            <p class="theme-text-secondary text-base leading-relaxed">
+              Preencha o formulário ao lado para iniciar uma sessão de diagnóstico técnico sem compromisso. Analisamos o cenário atual da sua operação e desenhamos um caminho objetivo de arquitetura e impacto.
+            </p>
+
+            <!-- Etapas do processo após o envio -->
+            <div class="pt-3 space-y-3.5">
+              <div class="p-4 rounded-xl theme-surface flex items-start gap-3.5">
+                <span class="font-mono text-xs theme-accent-amber mt-0.5">01</span>
+                <div>
+                  <p class="text-sm font-medium theme-text-primary">Análise Preliminar do Contexto</p>
+                  <p class="text-xs theme-text-muted mt-1 leading-relaxed">
+                    Avaliamos os desafios técnicos descritos, volume de fontes e objetivos estratégicos da sua operação.
+                  </p>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl theme-surface flex items-start gap-3.5">
+                <span class="font-mono text-xs theme-accent-cyan mt-0.5">02</span>
+                <div>
+                  <p class="text-sm font-medium theme-text-primary">Sessão Arquitetônica Executiva</p>
+                  <p class="text-xs theme-text-muted mt-1 leading-relaxed">
+                    Conversa direta de 30 minutos focada em arquitetura de dados, governança, IA privada ou BI executivo.
+                  </p>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl theme-surface flex items-start gap-3.5">
+                <span class="font-mono text-xs theme-accent-indigo mt-0.5">03</span>
+                <div>
+                  <p class="text-sm font-medium theme-text-primary">Proposta de Arquitetura &amp; Roadmap</p>
+                  <p class="text-xs theme-text-muted mt-1 leading-relaxed">
+                    Entrega de recomendação técnica sob medida com marcos claros, entregáveis e estimativa de implantação.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Formulário Principal: Iniciar Diagnóstico Técnico -->
+          <div class="lg:col-span-7">
+            <form id="contactForm" class="rounded-2xl theme-surface p-6 sm:p-9 space-y-5" novalidate>
+              <div class="pb-4 theme-border-b flex items-center justify-between">
+                <div>
+                  <h3 class="font-display font-semibold text-lg sm:text-xl theme-text-primary">
+                    Iniciar Diagnóstico Técnico
+                  </h3>
+                  <p class="text-xs theme-text-muted mt-0.5">
+                    Retorno técnico estruturado em até 1 dia útil.
+                  </p>
+                </div>
+                <span class="font-mono text-[11px] px-2.5 py-1 rounded-md theme-badge-amber">
+                  DIAGNÓSTICO
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="name" class="block font-mono text-xs uppercase theme-text-muted mb-2">Nome Completo *</label>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    required
+                    placeholder="Ex: Mariana Silva"
+                    class="w-full px-4 py-3 rounded-xl theme-input text-sm"
+                  />
+                </div>
+                <div>
+                  <label for="company" class="block font-mono text-xs uppercase theme-text-muted mb-2">Empresa / Organização *</label>
+                  <input
+                    type="text"
+                    id="company"
+                    name="company"
+                    required
+                    placeholder="Nome da organização"
+                    class="w-full px-4 py-3 rounded-xl theme-input text-sm"
+                  />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label for="email" class="block font-mono text-xs uppercase theme-text-muted mb-2">Seu E-mail de Retorno *</label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    required
+                    placeholder="voce@empresa.com.br"
+                    class="w-full px-4 py-3 rounded-xl theme-input text-sm"
+                  />
+                </div>
+                <div>
+                  <label for="focusArea" class="block font-mono text-xs uppercase theme-text-muted mb-2">Desafio Principal</label>
+                  <select
+                    id="focusArea"
+                    name="focusArea"
+                    class="w-full px-4 py-3 rounded-xl theme-input text-sm"
+                  >
+                    <option value="Engenharia de Dados & Arquitetura">Engenharia de Dados &amp; Arquitetura</option>
+                    <option value="Inteligência Analítica & IA Privada">Inteligência Analítica &amp; IA Privada</option>
+                    <option value="Design Informacional & BI Executivo">Design Informacional &amp; BI Executivo</option>
+                    <option value="Diagnóstico Completo (End-to-End)">Diagnóstico Completo (End-to-End)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="message" class="block font-mono text-xs uppercase theme-text-muted mb-2">Contexto Técnico ou Objetivo *</label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows="4"
+                  required
+                  placeholder="Descreva brevemente o momento atual dos seus dados, fontes utilizadas ou desafios de decisão..."
+                  class="w-full px-4 py-3 rounded-xl theme-input text-sm resize-none"
+                ></textarea>
+              </div>
+
+              <!-- Mensagem de Feedback / Erro inline (sem alert) -->
+              <div id="formFeedback" class="hidden p-3.5 rounded-xl text-xs font-medium"></div>
+
+              <button
+                type="submit"
+                class="w-full py-3.5 px-6 rounded-xl text-sm font-medium theme-btn-cta flex items-center justify-center gap-2 shadow-md cursor-pointer"
+              >
+                <span>Iniciar Diagnóstico Técnico</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 8. FOOTER MINIMALISTA                                                 -->
+  <!-- ===================================================================== -->
+  <footer class="relative z-10 theme-border-t py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <!-- Logomarca no Rodapé -->
+        <div class="w-8 h-8 rounded-lg border border-white/10 flex items-center justify-center" style="background-color: var(--logo-box-bg);">
+          <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M16 3.5L26.8 9.75V22.25L16 28.5L5.2 22.25V9.75L16 3.5Z" stroke="url(#lumeraBrandGrad)" stroke-width="1.5" stroke-linejoin="round" stroke-opacity="0.5" />
+            <path d="M9.5 10.5L16 16L22.5 10.5" stroke="url(#lumeraBrandGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M16 5.5V16" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" />
+            <path d="M16 16L24.5 21" stroke="url(#lumeraFacetGrad)" stroke-width="2" stroke-linecap="round" />
+            <path d="M16 16L7.5 21" stroke="url(#lumeraBrandGrad)" stroke-width="2" stroke-linecap="round" />
+            <circle cx="16" cy="16" r="2.6" fill="#090B0E" stroke="url(#lumeraBrandGrad)" stroke-width="1.8" />
+          </svg>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="font-display font-bold text-xs tracking-[0.18em] theme-text-primary">
+            LUMERA
+          </span>
+          <span class="font-mono text-[10px] tracking-[0.2em] theme-accent-cyan">
+            DATA
+          </span>
+        </div>
+        <span class="theme-text-muted">|</span>
+        <span class="text-xs theme-text-muted">
+          Complexidade em clareza. Clareza em decisão.
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-6 text-xs theme-text-muted">
+        <a href="#pilares" class="hover:opacity-80 transition-opacity">Pilares</a>
+        <a href="#metodologia" class="hover:opacity-80 transition-opacity">Abordagem</a>
+        <a href="#diagnostico" class="hover:opacity-80 transition-opacity">Simulador</a>
+        <a href="#contato" class="hover:opacity-80 transition-opacity">Diagnóstico</a>
+        <span>&copy; <span id="currentYear"></span> Lumera Data</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Minimalista para Notificações -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-16 opacity-0 pointer-events-none transition-all duration-300 px-4 py-3 rounded-xl theme-btn-primary text-xs font-medium shadow-xl">
+    Diagnóstico técnico iniciado com sucesso.
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPTS INTERATIVOS COMPLETOS                                         -->
+  <!-- ===================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Ano atual no rodapé
+      const yearEl = document.getElementById('currentYear');
+      if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+      // -----------------------------------------------------------------------
+      // 1. Alternância de Tema (Claro / Escuro) via data-theme no <html>
+      // -----------------------------------------------------------------------
+      const htmlEl = document.documentElement;
+      const themeToggleBtn = document.getElementById('theme-toggle');
+      const iconSun = document.getElementById('icon-sun');
+      const iconMoon = document.getElementById('icon-moon');
+      const themeLabel = document.getElementById('theme-label');
+
+      function applyTheme(theme) {
+        htmlEl.setAttribute('data-theme', theme);
+        try {
+          localStorage.setItem('lumera-theme', theme);
+        } catch (e) {
+          // Ignora erro caso storage esteja bloqueado em sandbox
+        }
+
+        if (theme === 'light') {
+          iconSun.classList.add('hidden');
+          iconMoon.classList.remove('hidden');
+          if (themeLabel) themeLabel.textContent = 'Escuro';
+          themeToggleBtn.setAttribute('aria-label', 'Alternar para tema escuro');
+        } else {
+          iconMoon.classList.add('hidden');
+          iconSun.classList.remove('hidden');
+          if (themeLabel) themeLabel.textContent = 'Claro';
+          themeToggleBtn.setAttribute('aria-label', 'Alternar para tema claro');
+        }
+      }
+
+      // Sincroniza o estado visual inicial do botão com o atributo atual
+      const initialTheme = htmlEl.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      applyTheme(initialTheme);
+
+      themeToggleBtn.addEventListener('click', () => {
+        const current = htmlEl.getAttribute('data-theme');
+        const next = current === 'light' ? 'dark' : 'light';
+        applyTheme(next);
+      });
+
+      // -----------------------------------------------------------------------
+      // 2. Menu Mobile
+      // -----------------------------------------------------------------------
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', () => {
+          mobileMenu.classList.toggle('hidden');
+        });
+        document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+          });
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. Clarity Pipeline Interativo (Hero)
+      // -----------------------------------------------------------------------
+      const pipelineData = {
+        raw: {
+          tag: 'CAMADA 00 // DIAGNÓSTICO DE ENTRADA',
+          metric: 'Latência & Silos',
+          desc: 'Unificamos extratos dispersos entre ERPs, bancos transacionais, CRMs e planilhas operacionais sem interromper a rotina das equipes.',
+          activeClass: 'active-amber',
+          tagColor: 'theme-accent-amber'
+        },
+        engineering: {
+          tag: 'CAMADA 01 // ENGENHARIA & FUNDAÇÃO',
+          metric: 'ELT & Data Quality',
+          desc: 'Pipelines automatizados com testes de integridade, padronização de chaves e armazenamento analítico escalável em nuvem.',
+          activeClass: 'active-amber',
+          tagColor: 'theme-accent-amber'
+        },
+        intelligence: {
+          tag: 'CAMADA 02 // INTELIGÊNCIA & IA PRIVADA',
+          metric: 'RAG & Camada Semântica',
+          desc: 'Modelos analíticos e assistentes corporativos treinados sobre suas próprias regras de negócio, com zero vazamento de dados.',
+          activeClass: 'active-cyan',
+          tagColor: 'theme-accent-cyan'
+        },
+        design: {
+          tag: 'CAMADA 03 // DESIGN INFORMACIONAL',
+          metric: 'Clareza Executiva',
+          desc: 'Interfaces executivas limpas que destacam desvios críticos, margens e tendências reais para tomada de decisão imediata.',
+          activeClass: 'active-indigo',
+          tagColor: 'theme-accent-indigo'
+        }
+      };
+
+      const pipelineNodes = document.querySelectorAll('.pipeline-node');
+      const detailTag = document.getElementById('pipelineDetailTag');
+      const detailMetric = document.getElementById('pipelineDetailMetric');
+      const detailDesc = document.getElementById('pipelineDetailDesc');
+
+      pipelineNodes.forEach((node) => {
+        node.addEventListener('click', () => {
+          const key = node.getAttribute('data-node');
+          const info = pipelineData[key];
+          if (!info) return;
+
+          pipelineNodes.forEach((n) => {
+            n.classList.remove('active-amber', 'active-cyan', 'active-indigo');
+          });
+          node.classList.add(info.activeClass);
+
+          detailTag.className = `font-mono text-[10px] uppercase tracking-widest ${info.tagColor}`;
+          detailTag.textContent = info.tag;
+          detailMetric.textContent = info.metric;
+          detailDesc.textContent = info.desc;
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 4. Abas da Metodologia em 4 Etapas
+      // -----------------------------------------------------------------------
+      const methodologySteps = [
+        {
+          badge: 'FASE 01 // DIAGNÓSTICO & TOPOLOGIA',
+          title: 'Imersão & Mapeamento de Fontes Críticas',
+          description:
+            'Auditamos seus sistemas atuais, regras de negócio, gargalos de extração e métricas prioritárias da liderança. O objetivo é eliminar suposições e desenhar um blueprint técnico enxuto antes de escrever a primeira linha de código.',
+          deliverables: [
+            'Mapa de Linhagem e Inventário de Fontes de Dados',
+            'Dicionário Executivo de KPIs e Regras de Negócio',
+            'Blueprint de Arquitetura Alvo & Cronograma de Marcos'
+          ]
+        },
+        {
+          badge: 'FASE 02 // FUNDAÇÃO & PIPELINES',
+          title: 'Arquitetura & Engenharia de Dados',
+          description:
+            'Implementamos conectores automatizados, rotinas de limpeza, modelagem analítica e monitoramento contínuo. Seus dados passam a ser atualizados de forma confiável e auditável.',
+          deliverables: [
+            'Pipelines ELT Automatizados com Alertas de Falha',
+            'Data Warehouse / Lakehouse Modelado por Domínio',
+            'Regras Automatizadas de Qualidade e Consistência'
+          ]
+        },
+        {
+          badge: 'FASE 03 // SÍNTESE & IA CORPORATIVA',
+          title: 'Inteligência Analítica & IA Privada',
+          description:
+            'Estruturamos a camada semântica e conectamos assistentes de IA privada às suas bases internas e documentos, permitindo perguntas complexas com rastreabilidade completa.',
+          deliverables: [
+            'Camada Semântica Unificada de Métricas Corporativas',
+            'Agentes RAG Privados Conectados à Base Proprietária',
+            'Automação de Análises Recorrentes e Detecção de Anomalias'
+          ]
+        },
+        {
+          badge: 'FASE 04 // CLAREZA & AUTONOMIA',
+          title: 'Design Informacional, Governança & Decisão',
+          description:
+            'Entregamos painéis executivos de alta legibilidade, treinamos os pontos focais da sua equipe e transferimos toda a documentação técnica para garantir autonomia total.',
+          deliverables: [
+            'Cockpits Executivos de BI com Hierarquia Visual Limpa',
+            'Documentação Arquitetônica e Playbook de Operação',
+            'Sessões de Handover Técnico para Equipes Internas'
+          ]
+        }
+      ];
+
+      const methodTabs = document.querySelectorAll('.method-tab');
+      const stepBadge = document.getElementById('stepBadge');
+      const stepTitle = document.getElementById('stepTitle');
+      const stepDescription = document.getElementById('stepDescription');
+      const stepDeliverables = document.getElementById('stepDeliverables');
+
+      methodTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const idx = Number(tab.getAttribute('data-step'));
+          const step = methodologySteps[idx];
+          if (!step) return;
+
+          methodTabs.forEach((t) => t.classList.remove('active'));
+          tab.classList.add('active');
+
+          stepBadge.textContent = step.badge;
+          stepTitle.textContent = step.title;
+          stepDescription.textContent = step.description;
+
+          stepDeliverables.innerHTML = step.deliverables
+            .map(
+              (item, i) => `
+              <li class="flex items-start gap-2.5">
+                <span class="font-mono theme-accent-amber">0${i + 1}.</span>
+                <span>${item}</span>
+              </li>
+            `
+            )
+            .join('');
+        });
+      });
+
+      // -----------------------------------------------------------------------
+      // 5. Simulador de Diagnóstico de Arquitetura
+      // -----------------------------------------------------------------------
+      const diagnosticCheckboxes = document.querySelectorAll('.diagnostic-option input[type="checkbox"]');
+      const selectedCountBadge = document.getElementById('selectedCountBadge');
+      const recommendedPillarEl = document.getElementById('recommendedPillar');
+      const recommendedSummaryEl = document.getElementById('recommendedSummary');
+      const applyDiagnosticBtn = document.getElementById('applyDiagnosticBtn');
+      const focusAreaSelect = document.getElementById('focusArea');
+      const messageTextarea = document.getElementById('message');
+
+      let currentRecommendedPillar = 'Diagnóstico Completo (End-to-End)';
+      let currentSelectedItems = [];
+
+      function updateDiagnosticSimulator() {
+        const checked = Array.from(diagnosticCheckboxes).filter((cb) => cb.checked);
+        currentSelectedItems = checked.map((cb) => cb.value);
+
+        selectedCountBadge.textContent = `${checked.length} ${checked.length === 1 ? 'selecionado' : 'selecionados'}`;
+
+        if (checked.length === 0) {
+          currentRecommendedPillar = 'Diagnóstico Completo (End-to-End)';
+          recommendedPillarEl.textContent = 'Selecione ao menos um gargalo ao lado';
+          recommendedSummaryEl.textContent =
+            'Marque os desafios presentes na sua rotina para visualizar a arquitetura recomendada e transferir o escopo diretamente para o formulário de diagnóstico técnico.';
+          return;
+        }
+
+        const pillarCounts = {};
+        checked.forEach((cb) => {
+          const p = cb.getAttribute('data-pillar');
+          pillarCounts[p] = (pillarCounts[p] || 0) + 1;
+        });
+
+        const uniquePillars = Object.keys(pillarCounts);
+        if (uniquePillars.length > 1 && checked.length >= 3) {
+          currentRecommendedPillar = 'Diagnóstico Completo (End-to-End)';
+        } else {
+          currentRecommendedPillar = uniquePillars.sort((a, b) => pillarCounts[b] - pillarCounts[a])[0];
+        }
+
+        recommendedPillarEl.textContent = currentRecommendedPillar;
+        recommendedSummaryEl.textContent = `Identificamos ${checked.length} ponto(s) de atenção. Recomendamos iniciar por uma arquitetura focada em "${currentRecommendedPillar}" para eliminar retrabalho e consolidar indicadores confiáveis.`;
+      }
+
+      diagnosticCheckboxes.forEach((cb) => {
+        cb.addEventListener('change', updateDiagnosticSimulator);
+      });
+
+      applyDiagnosticBtn.addEventListener('click', () => {
+        if (focusAreaSelect) {
+          focusAreaSelect.value = currentRecommendedPillar;
+        }
+        if (messageTextarea && currentSelectedItems.length > 0) {
+          messageTextarea.value = `Gargalos mapeados no simulador:\n- ${currentSelectedItems.join('\n- ')}\n\nGostaria de agendar um diagnóstico técnico para estruturar essa arquitetura.`;
+        }
+        const contactSection = document.getElementById('contato');
+        if (contactSection) {
+          contactSection.scrollIntoView({ behavior: 'smooth' });
+        }
+        showToast('Cenário transferido para o formulário de diagnóstico.');
+      });
+
+      // -----------------------------------------------------------------------
+      // 6. Toast Notification
+      // -----------------------------------------------------------------------
+      const toastEl = document.getElementById('toastNotification');
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.remove('translate-y-16', 'opacity-0');
+        toastEl.classList.add('translate-y-0', 'opacity-100');
+        setTimeout(() => {
+          toastEl.classList.add('translate-y-16', 'opacity-0');
+          toastEl.classList.remove('translate-y-0', 'opacity-100');
+        }, 3200);
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. Validação e Submissão do Formulário de Diagnóstico Técnico
+      // -----------------------------------------------------------------------
+      const contactForm = document.getElementById('contactForm');
+      const formFeedback = document.getElementById('formFeedback');
+
+      if (contactForm) {
+        contactForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('name').value.trim();
+          const company = document.getElementById('company').value.trim();
+          const email = document.getElementById('email').value.trim();
+          const message = document.getElementById('message').value.trim();
+
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+          if (!name || !company || !emailRegex.test(email) || !message) {
+            formFeedback.className =
+              'p-3.5 rounded-xl text-xs font-medium bg-rose-500/15 border border-rose-500/35 text-rose-500 block';
+            formFeedback.textContent =
+              'Por favor, preencha todos os campos obrigatórios com um e-mail válido.';
+            return;
+          }
+
+          formFeedback.className =
+            'p-3.5 rounded-xl text-xs font-medium bg-emerald-500/15 border border-emerald-500/35 text-emerald-500 block';
+          formFeedback.textContent = `Diagnóstico técnico registrado com sucesso, ${name} (${company}). Enviaremos o retorno estruturado para ${email} em até 1 dia útil.`;
+          contactForm.reset();
+          showToast('Diagnóstico técnico iniciado com sucesso.');
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. Animações Suaves de Entrada (IntersectionObserver)
+      // -----------------------------------------------------------------------
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1 }
+      );
+
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    });
+  </script>
+</body>
+</html>
